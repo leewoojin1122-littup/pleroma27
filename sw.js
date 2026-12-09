@@ -4,7 +4,7 @@
 // 껍데기를 고치면 아래 판 이름의 숫자를 올린다 → 옛 캐시는 지워진다.
 
 const PREFIX = 'pleroma-shell-';
-const VERSION = PREFIX + 'v2';
+const VERSION = PREFIX + 'v3';
 const SHELL = [
   './',
   './index.html',
