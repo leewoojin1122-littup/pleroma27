@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>프레로마 초등부</title>
+<meta name="description" content="프레로마 초등부 선생님 앱">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="프레로마 초등부">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #ffffff; overflow: hidden; }
+  body { font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #293e9b; }
+
+  /* 앱 칸: 화면 꽉 차게, 노치·홈 막대 자리는 비운다 */
+  .shell {
+    position: fixed; left: 0; right: 0; top: 0;
+    height: 100vh; height: 100dvh;
+    box-sizing: border-box;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .shell iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+  /* 첫 화면: 앱이 뜨기 전까지만 */
+  .splash {
+    position: fixed; inset: 0; z-index: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: #ffffff;
+    padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+    transition: opacity .15s ease;
+  }
+  .splash.done { opacity: 0; pointer-events: none; }
+  .splash img { width: auto; height: min(34vh, 240px); }
+  .splash h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .splash .bar { width: 120px; height: 3px; background: rgba(41, 62, 155, .15); overflow: hidden; border-radius: 2px; }
+  .splash .bar i { display: block; width: 40%; height: 100%; background: #293e9b; animation: slide 1.1s ease-in-out infinite; }
+  .splash .msg { margin: 0; font-size: 15px; opacity: .75; }
+  .splash button {
+    display: none; margin-top: 4px; padding: 10px 18px; font: inherit; font-size: 15px; font-weight: 700;
+    color: #293e9b; background: #ffffff; border: 1.5px solid #293e9b; border-radius: 10px;
+  }
+  .splash.slow button { display: block; }
+  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+  @media (prefers-reduced-motion: reduce) { .splash .bar i { animation: none; width: 100%; opacity: .4; } }
+</style>
+<noscript><style>.splash { display: none; }</style></noscript>
+</head>
+<body>
+<div class="shell">
+  <iframe id="app"
+    src="https://script.google.com/macros/s/AKfycbyT21ezeeAbSSAyQhjqnRmthx4BKIW2D5fxiTL2ZHH-AttiDEdZAaWBtU2tlVh_A2pxcQ/exec"
+    title="프레로마 초등부"
+    allow="microphone; clipboard-write; fullscreen"></iframe>
+</div>
+
+<div class="splash" id="splash" role="status" aria-live="polite">
+  <img src="church-360.webp" alt="" width="360" height="676">
+  <h1>프레로마 초등부</h1>
+  <div class="bar" aria-hidden="true"><i></i></div>
+  <p class="msg" id="msg">불러오는 중</p>
+  <button type="button" id="retry">다시 불러오기</button>
+</div>
+
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var splash = document.getElementById('splash');
+  var msg = document.getElementById('msg');
+
+  function hide() {
+    splash.classList.add('done');
+    setTimeout(function () { splash.style.display = 'none'; }, 200);
+  }
+
+  if (!navigator.onLine) {
+    msg.textContent = '인터넷에 연결되면 열립니다';
+    window.addEventListener('online', function () { location.reload(); });
+  } else {
+    app.addEventListener('load', hide);
+  }
+
+  // 20초가 지나도 안 뜨면 다시 불러오기 단추
+  setTimeout(function () {
+    if (splash.classList.contains('done')) return;
+    msg.textContent = '연결이 느립니다';
+    splash.classList.add('slow');
+  }, 20000);
+  document.getElementById('retry').addEventListener('click', function () { location.reload(); });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function (e) {
+        console.warn('서비스워커 등록 실패', e);
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
