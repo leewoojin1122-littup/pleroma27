@@ -287,7 +287,7 @@
   }
   R.P.addEventListener('click', function () {
     if (!mr) return;
-    if (mr.state === 'recording') { mr.pause(); acc += Date.now() - t0; on = false; ui('pause'); say('일시정지 중 · [이어서 녹음]을 누르면 이어서 녹음해요'); }
+    if (mr.state === 'recording') { mr.pause(); acc += Date.now() - t0; on = false; ui('pause'); say('잠시 멈춤 · [이어서 녹음]을 누르세요'); }
     else if (mr.state === 'paused') { mr.resume(); t0 = Date.now(); on = true; ui('rec'); say('녹음 중 · 화면을 켜 두세요'); }
   });
   R.E.addEventListener('click', function () { if (state === 'upfail') { ending = false; finish(''); } else finish(''); });
